@@ -84,15 +84,15 @@ onMounted(load)
 </template>
 
 <style scoped>
-.operators-page { padding: var(--md-sys-spacing-6); }
+.operators-page { padding: 24px; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--md-sys-spacing-4);
+  margin-bottom: 16px;
 }
 .page-header h2 { margin: 0; }
 .me-card { max-width: 640px; }
 .me-row { display: flex; justify-content: space-between; align-items: center; }
-.meta { margin: var(--md-sys-spacing-1) 0 var(--md-sys-spacing-2); color: var(--md-sys-color-on-surface-variant); }
+.meta { margin: 4px 0 8px; color: var(--el-text-color-secondary); }
 </style>

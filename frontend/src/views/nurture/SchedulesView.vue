@@ -216,14 +216,14 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.schedules-page { padding: var(--md-sys-spacing-6); }
+.schedules-page { padding: 24px; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--md-sys-spacing-4);
+  margin-bottom: 16px;
 }
 .page-header h2 { margin: 0; }
-.header-actions { display: flex; gap: var(--md-sys-spacing-3); }
-.pager { display: flex; justify-content: flex-end; margin-top: var(--md-sys-spacing-4); }
+.header-actions { display: flex; gap: 12px; }
+.pager { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

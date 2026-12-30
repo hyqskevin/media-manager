@@ -26,7 +26,15 @@ export const api={
   updatePlatformAccount:(id:number,data:object)=>http.put(`/platform-accounts/${id}`,data),
   deletePlatformAccount:(id:number)=>http.delete(`/platform-accounts/${id}`),
   checkPlatformAccountLogin:(id:number)=>http.post(`/platform-accounts/${id}/check-login`),
+  // v0.7: 登录 / 登出 API（R6）
+  loginPlatformAccount:(id:number)=>http.post(`/platform-accounts/${id}/login`),
+  logoutPlatformAccount:(id:number)=>http.post(`/platform-accounts/${id}/logout`),
   nurturePlatformAccount:(id:number,data:object)=>http.post(`/platform-accounts/${id}/nurture`,data),
+  accountBoards:(id:number)=>http.get(`/platform-accounts/${id}/boards`),
+  // v0.8 Task 30: 创建收藏夹
+  createAccountBoard:(id:number,data:object)=>http.post(`/platform-accounts/${id}/collect-boards`,data),
+  // v0.8 Task 31: 收藏到指定 board
+  collectNoteToBoard:(id:number,data:object)=>http.post(`/platform-accounts/${id}/collect`,data),
   favoriteSnapshots:(id:number)=>http.get(`/platform-accounts/${id}/favorites`),
   favoriteSnapshotHistory:(id:number,params={})=>http.get(`/platform-accounts/${id}/favorites/history`,{params}),
   riskConfig:()=>http.get('/risk-config'),

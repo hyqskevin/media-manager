@@ -140,21 +140,21 @@ onMounted(load)
 </template>
 
 <style scoped>
-.sets-page { padding: var(--md-sys-spacing-6); }
+.sets-page { padding: 24px; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--md-sys-spacing-4);
+  margin-bottom: 16px;
 }
 .page-header h2 { margin: 0; }
-.header-actions { display: flex; gap: var(--md-sys-spacing-3); }
+.header-actions { display: flex; gap: 12px; }
 .set-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--md-sys-spacing-4);
+  gap: 16px;
 }
-.meta { margin: 0 0 var(--md-sys-spacing-2); color: var(--md-sys-color-on-surface-variant); }
-.action-tags { display: flex; flex-wrap: wrap; gap: var(--md-sys-spacing-2); margin-bottom: var(--md-sys-spacing-4); }
-.card-actions { display: flex; gap: var(--md-sys-spacing-2); }
+.meta { margin: 0 0 8px; color: var(--el-text-color-secondary); }
+.action-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.card-actions { display: flex; gap: 8px; }
 </style>

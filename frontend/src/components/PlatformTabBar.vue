@@ -49,12 +49,12 @@ function select(platform: { id: string; label: string }) {
 <style scoped>
 .platform-tab-bar {
   display: flex;
-  gap: var(--md-sys-spacing-1);
-  padding: 0 var(--md-sys-spacing-4);
-  height: 48px;
+  gap: 4px;
+  padding: 0 16px;
+  height: 40px;
   align-items: stretch;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  background: #fff;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -63,16 +63,17 @@ function select(platform: { id: string; label: string }) {
 .platform-tab {
   border: none;
   background: transparent;
-  padding: 0 var(--md-sys-spacing-4);
-  font: var(--md-sys-typescale-title-small);
-  color: var(--md-sys-color-on-surface-variant);
-  border-bottom: 3px solid transparent;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--el-text-color-regular);
+  border-bottom: 2px solid transparent;
   cursor: pointer;
   white-space: nowrap;
 }
 .platform-tab.active {
-  color: var(--md-sys-color-primary);
-  border-bottom-color: var(--md-sys-color-primary);
+  color: var(--el-color-primary);
+  border-bottom-color: var(--el-color-primary);
+  font-weight: 500;
 }
 .platform-tab.disabled {
   opacity: 0.45;

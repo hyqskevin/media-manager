@@ -1,4 +1,6 @@
-"""v0.2 platform account / favorite snapshot Pydantic schemas."""
+"""v0.7 platform account / favorite snapshot Pydantic schemas.
+v0.7 删除：daily_quota_seconds / target_board_name 字段
+"""
 from __future__ import annotations
 
 from datetime import datetime
@@ -21,7 +23,6 @@ class PlatformAccountOut(BaseModel):
     last_login_check_at: datetime | None
     enabled: bool
     priority: int
-    daily_quota_seconds: int
     created_at: datetime
     updated_at: datetime
 
@@ -33,15 +34,14 @@ class PlatformAccountCreate(BaseModel):
     name: str = Field(min_length=1, max_length=64)
     platform: PlatformType
     enabled: bool = True
+    # v0.7 优先级简化为 0/50/100（低/中/高）
     priority: int = Field(default=0, ge=0, le=100)
-    daily_quota_seconds: int = Field(default=14400, ge=600, le=28800)
 
 
 class PlatformAccountUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=64)
     enabled: bool | None = None
     priority: int | None = Field(default=None, ge=0, le=100)
-    daily_quota_seconds: int | None = Field(default=None, ge=600, le=28800)
 
 
 class CheckLoginResultOut(BaseModel):
@@ -49,6 +49,19 @@ class CheckLoginResultOut(BaseModel):
     user_id: str = ""
     nickname: str = ""
     error: str = ""
+
+
+# v0.7 R6: 登录 / 登出结果
+class LoginResultOut(BaseModel):
+    """登录引导结果：返回 launch_url 供用户在浏览器扫码"""
+    launch_url: str = ""
+    message: str = ""
+
+
+class LogoutResultOut(BaseModel):
+    """登出结果"""
+    cleared: bool
+    message: str = ""
 
 
 class NurtureAction(str, Enum):

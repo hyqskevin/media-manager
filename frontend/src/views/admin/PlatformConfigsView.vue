@@ -81,20 +81,20 @@ onMounted(load)
 </template>
 
 <style scoped>
-.platform-configs-page { padding: var(--md-sys-spacing-6); }
+.platform-configs-page { padding: 24px; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--md-sys-spacing-4);
+  margin-bottom: 16px;
 }
 .page-header h2 { margin: 0; }
-.global-card { margin-bottom: var(--md-sys-spacing-4); }
+.global-card { margin-bottom: 16px; }
 .global-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.global-row p { margin: var(--md-sys-spacing-1) 0 0; color: var(--md-sys-color-on-surface-variant); }
-.expand-detail { padding: 0 var(--md-sys-spacing-4) var(--md-sys-spacing-4) 48px; }
+.global-row p { margin: 4px 0 0; color: var(--el-text-color-secondary); }
+.expand-detail { padding: 0 16px 16px 48px; }
 </style>

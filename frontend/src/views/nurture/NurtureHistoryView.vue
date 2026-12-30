@@ -200,19 +200,19 @@ onMounted(load)
 </template>
 
 <style scoped>
-.history-page { padding: var(--md-sys-spacing-6); }
+.history-page { padding: 24px; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--md-sys-spacing-4);
+  margin-bottom: 16px;
 }
 .page-header h2 { margin: 0; }
-.header-actions { display: flex; gap: var(--md-sys-spacing-3); }
+.header-actions { display: flex; gap: 12px; }
 .filter-bar {
   display: flex;
-  gap: var(--md-sys-spacing-3);
-  margin-bottom: var(--md-sys-spacing-4);
+  gap: 12px;
+  margin-bottom: 16px;
 }
-.pager { display: flex; justify-content: flex-end; margin-top: var(--md-sys-spacing-4); }
+.pager { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

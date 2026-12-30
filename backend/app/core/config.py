@@ -30,6 +30,10 @@ class Settings(BaseSettings):
 
     # ── v0.2 养号 ──
     nurture_global_enabled: bool = False  # 默认关闭,强制显式开启
+    # Browser mode: "standalone" (fresh patchright chromium + storage_state)
+    # or "cdp" (connect to user's already-logged Chrome via CDP, no re-login)
+    nurture_browser_mode: str = "standalone"
+    nurture_cdp_url: str = "http://127.0.0.1:9222"
 
     # ── Celery ──
     celery_broker_url: str = "memory://"

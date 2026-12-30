@@ -4,26 +4,25 @@ Single-account nurture orchestration:
 1. Load PlatformAccount
 2. Check global_enabled / account enabled / silent hour / quota
 3. Get adapter = registry.get(account.platform)
-4. Sequentially execute actions via REAL browser automation (patchright)
-5. End with fetch_favorites → write FavoriteSnapshot (REAL items, not hard-coded [])
+4. Sequentially execute actions via opencli（调用户的 Chrome，已登录）
+5. End with fetch_favorites → write FavoriteSnapshot（REAL items, not hard-coded []）
 
-Browser launching is isolated into `_run_browser_actions` so tests can monkeypatch
-it without needing a real Chromium binary.
+架构决策（v0.3）：所有浏览器操作走 opencli。
+- 之前 patchright standalone 需要 storage_state 文件——目前没有写入机制
+- 现在 opencli 用用户的 Chrome = 永远已登录 + 反爬稳
+- 测试可 monkeypatch `_run_browser_actions` 不用真启 Chromium
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import logging
-import os
 from datetime import datetime, timezone
-from pathlib import Path
 
 from app.anti_detection.policy import (
     is_silent_hour,
     check_quota_exceeded,
     MAX_DAILY_SECONDS,
-    MIN_ACTION_INTERVAL_S,
 )
 from app.tasks.celery_app import celery_app  # noqa: F401  (registers task)
 from app.core.config import get_settings
@@ -33,18 +32,11 @@ from app.models.nurture_task import NurtureTask, NurtureActionLog
 from app.models.notification import Notification
 from app.services.platforms import registry
 from app.services.platforms.base import FavoriteItem
-from app.anti_detection.human import human_pause
-from app.anti_detection.context import new_stealth_context
 
 logger = logging.getLogger(__name__)
 
 # Actions allowed in nurture (mapped to adapter methods)
 ALLOWED_ACTIONS: set[str] = {"browse_home", "like_post", "favorite_post", "fetch_favorites"}
-
-# Project-internal storage_state directory (AGENTS.md: never use /tmp)
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-STORAGE_DIR = ROOT_DIR / "data" / "storage_states"
-STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 # Map action -> adapter method name
 ACTION_TO_METHOD: dict[str, str] = {
@@ -57,12 +49,6 @@ ACTION_TO_METHOD: dict[str, str] = {
 
 def _now_utc() -> datetime:
     return datetime.now(timezone.utc)
-
-
-def _storage_state_path(session_name: str) -> Path | None:
-    """Resolve storage_state json path for a session. Returns None if missing."""
-    p = STORAGE_DIR / f"{session_name}.json"
-    return p if p.exists() else None
 
 
 def update_task(task_id: int | None, **fields) -> None:
@@ -114,64 +100,49 @@ def append_action_log(
 
 
 async def _run_adapter_actions_async(
-    adapter, storage_state: Path | None, actions: list[str],
+    adapter, actions: list[str],
     post_url: str | None, duration_minutes: int, max_items: int,
+    board_name: str | None = None,
 ) -> list[FavoriteItem]:
-    """Real browser automation: launch patchright chromium, run actions sequentially,
-    return the favorites list (real, not hard-coded []).
+    """Sequentially execute adapter methods（opencli 路径）。
 
-    Raises if any step fails fatally; per-action errors are caught by the caller.
+    board_name 不为 None 时，传给 favorite_post 走指定收藏夹路径。
+    adapter 是同步方法（adapter.opencli 路径都是同步 async function），
+    所以我们直接 await 它们。
     """
-    # Lazy import to keep test env light (patchright not needed for unit tests)
-    from patchright.async_api import async_playwright  # noqa: PLC0415
-
     favorites: list[FavoriteItem] = []
-    async with async_playwright() as p:
-        # Headless unless XHS_NURTURE_HEADED=1 (debug / visible browser)
-        headed = os.environ.get("XHS_NURTURE_HEADED") == "1"
-        browser = await p.chromium.launch(
-            headless=not headed,
-            args=[
-                "--disable-blink-features=AutomationControlled",
-                "--lang=zh-CN",
-                "--no-sandbox",
-            ],
-        )
-        context = await new_stealth_context(
-            browser,
-            storage_state=str(storage_state) if storage_state else None,
-            headless=not headed,
-        )
-        try:
-            for action in actions:
-                method_name = ACTION_TO_METHOD.get(action)
-                if not method_name:
-                    continue
-                method = getattr(adapter, method_name, None)
-                if method is None:
-                    logger.warning("Adapter %s missing method %s", adapter.platform, method_name)
-                    continue
+    for action in actions:
+        method_name = ACTION_TO_METHOD.get(action)
+        if not method_name:
+            continue
+        method = getattr(adapter, method_name, None)
+        if method is None:
+            logger.warning("Adapter %s missing method %s", adapter.platform, method_name)
+            continue
 
-                if action == "browse_home":
-                    await method(context, duration_seconds=duration_minutes * 60 // max(len(actions), 1))
-                elif action in {"like_post", "favorite_post"}:
-                    if post_url:
-                        await method(context, post_url)
-                elif action == "fetch_favorites":
-                    favorites = await method(context, max_items=max_items)
-        finally:
-            await context.close()
-            await browser.close()
+        if action == "browse_home":
+            # duration_minutes 是分钟，每 action 分一份
+            await method(context=None, duration_seconds=duration_minutes * 60 // max(len(actions), 1))
+        elif action in {"like_post", "favorite_post"}:
+            if post_url:
+                if action == "favorite_post" and board_name:
+                    await method(context=None, post_url=post_url, board_name=board_name)
+                else:
+                    await method(context=None, post_url=post_url)
+        elif action == "fetch_favorites":
+            favorites = await method(context=None, max_items=max_items)
     return favorites
 
 
 def _run_browser_actions(
-    adapter, storage_state: Path | None, actions: list[str],
+    adapter, actions: list[str],
     post_url: str | None, duration_minutes: int, max_items: int,
+    board_name: str | None = None,
 ) -> list[FavoriteItem]:
-    """Synchronous wrapper around `_run_adapter_actions_async` for Celery worker."""
+    """同步包装（Celery worker 调用）"""
     return asyncio.run(_run_adapter_actions_async(
-        adapter, storage_state, actions, post_url, duration_minutes, max_items,
+        adapter, actions, post_url, duration_minutes, max_items,
+        board_name=board_name,
     ))
 
 
@@ -209,7 +180,7 @@ def nurture_account_task(
             update_task(task_id, status="skipped", finished_at=_now_utc())
             return {"status": "skipped", "reason": "silent_hour"}
 
-        quota = account.daily_quota_seconds or MAX_DAILY_SECONDS
+        quota = MAX_DAILY_SECONDS  # v0.7 删除 daily_quota_seconds 字段；配额走 RiskConfig
         used_today = 0  # TODO: read from Redis in v0.3
         if check_quota_exceeded(used_today, quota):
             update_task(task_id, status="skipped", finished_at=_now_utc())
@@ -225,7 +196,9 @@ def nurture_account_task(
             update_task(task_id, status="skipped", finished_at=_now_utc())
             return {"status": "skipped", "reason": reason}
 
-        storage_state = _storage_state_path(account.session_name)
+        # v0.7 删除 target_board_name 字段；收藏夹在 NurtureRequest.board_name（如果有）
+        # 但 Celery task 不直接接 payload；固定 None（v0.7 不支持养号指定收藏夹）
+        target_board_name = None
 
         # Real record lifecycle
         now = _now_utc()
@@ -239,7 +212,6 @@ def nurture_account_task(
         for seq, action in enumerate(actions):
             append_action_log(task_id, action, seq, "running")
 
-        # REAL browser automation (this is the heart of the change)
         result = {
             "status": "completed",
             "account_id": account_id,
@@ -254,11 +226,11 @@ def nurture_account_task(
         try:
             favorites = _run_browser_actions(
                 adapter=adapter,
-                storage_state=storage_state,
                 actions=actions,
                 post_url=post_url,
                 duration_minutes=duration_minutes,
                 max_items=100,
+                board_name=target_board_name,
             )
         except Exception as e:
             logger.exception("Browser automation failed")
@@ -305,6 +277,6 @@ def nurture_account_task(
     except Exception as e:
         logger.exception("Nurture task failed")
         update_task(task_id, status="failed", error=str(e), finished_at=_now_utc())
-        return {"status": "failed", "error": str(e)}
+        return {"status": "failed", "error": str(e), "reason": "exception"}
     finally:
         db.close()

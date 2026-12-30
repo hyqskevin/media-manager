@@ -1,0 +1,9 @@
+node_modules/
+.nuxt/
+.output/
+.npm-cache/
+.env
+
+.env.local
+
+.redis.local.conf

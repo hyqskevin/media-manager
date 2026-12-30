@@ -4,9 +4,6 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import LoginView from '@/views/LoginView.vue'
 import AccountsOverviewView from '@/views/accounts/AccountsOverviewView.vue'
 import AccountsListView from '@/views/accounts/AccountsListView.vue'
-import SessionsView from '@/views/accounts/SessionsView.vue'
-import ActivityView from '@/views/accounts/ActivityView.vue'
-import RiskConfigView from '@/views/accounts/RiskConfigView.vue'
 import FavoritesView from '@/views/nurture/FavoritesView.vue'
 import RunningTasksView from '@/views/nurture/RunningTasksView.vue'
 import NurtureHistoryView from '@/views/nurture/NurtureHistoryView.vue'
@@ -28,9 +25,7 @@ const router = createRouter({
       children: [
         { path: 'accounts', component: AccountsOverviewView, meta: { title: '账号总览' } },
         { path: 'accounts/list', component: AccountsListView, meta: { title: '账号列表' } },
-        { path: 'accounts/sessions', component: SessionsView, meta: { title: '登录态管理' } },
-        { path: 'accounts/activity', component: ActivityView, meta: { title: '账号活跃度' } },
-        { path: 'accounts/risk', component: RiskConfigView, meta: { title: '风控配置' } },
+        // v0.7 删 sessions / activity / risk（功能已整合或下移）
         { path: 'nurture/running', component: RunningTasksView, meta: { title: '执行中' } },
         { path: 'nurture/history', component: NurtureHistoryView, meta: { title: '历史' } },
         { path: 'nurture/schedules', component: SchedulesView, meta: { title: '定时任务' } },

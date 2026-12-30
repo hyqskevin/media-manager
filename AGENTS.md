@@ -119,6 +119,43 @@ cd frontend && npm run test -- --run  # 前端
 
 **凡涉及模型/迁移/schema 的 TODO，验收项必须包含"重启 worker"**。Agent 完成迁移后应提示用户重启 worker，而不是默认用户会处理。
 
+## Chrome / CDP / opencli 使用约定
+
+**绝不动用户的日常 Chrome Profile。** 用户主 Profile 位于
+`~/Library/Application Support/Google/Chrome`，Agent **禁止**：
+
+- 用 `pkill -f "Google Chrome"` 杀进程
+- 把 `--user-data-dir` 指向用户主 Profile
+- 用 Chrome DevTools MCP 启独立 Profile（曾经造成用户 Chrome 登录态消失）
+
+### 端口与 Profile 隔离
+
+| 端口 | 用途 | 归属 |
+|---|---|---|
+| **9222** | OpenCLIApp（`xhs-info-crawl` 项目）专用 | **xhs-info-crawl**，本项目**禁止触碰** |
+| **9223** | media-manager 测试 / 调试 / 手动扫码 | 本项目：`~/.opencli/chrome-profiles/chrome-9223` |
+| **9224** | media-manager 备用 | 本项目：`~/.opencli/chrome-profiles/chrome-9224` |
+
+⚠️ **9222 绝对禁止复用**——脚本里有硬拦截，尝试管理9222会直接退出。
+两个项目通过不同端口天然隔离，可以同时跑互不干扰。
+
+启动脚本：`scripts/start_chrome_cdp.sh {start|stop|stop-all|status} [port]`
+- 登录态持久化在对应 user-data-dir，首次手动扫码一次，后续复用
+- Agent 写测试前先 `status` 看端口空闲，**禁止重启已有 Chrome**
+
+### 测试方式分工
+
+- **无需登录的页面**：用 Playwright headless（独立临时 Profile）
+- 需要登录态的流程：用 `opencli` 通过 `OPENCLI_CDP_ENDPOINT=http://localhost:9223` 连本项目自己的 Chrome
+- **后端逻辑**：直接调 API + pytest，**不启浏览器**
+
+### 红线
+
+- 禁止复用 `~/Library/Application Support/Google/Chrome` 作为 user-data-dir
+- 禁止用 `pkill Google Chrome` 跨端口清理（只允许 `pkill -f chrome-cdp-<port>`）
+- 禁止用 Chrome DevTools MCP 启新 Profile（会跟用户 Chrome 抢端口 / 残留 tab）
+- 写登录态测试前必须先 `start_chrome_cdp.sh status 9223`，确认端口空闲再启动
+
 ## 提交约定
 
 - 改动经过 spec + TDD + 测试通过后才能提交；持续授权不降低这些质量门槛

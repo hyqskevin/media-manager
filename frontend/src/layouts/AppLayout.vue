@@ -43,8 +43,8 @@ const visibleNavItems = computed(() => NAV_ITEMS.filter(isTopVisible))
 /** 顶级菜单图标映射；新增顶级菜单时同步在这里登记 */
 const ICON_MAP: Record<string, unknown> = {
   '/accounts': DataAnalysis,
-  '/media-manage': Cellphone,
   '/nurture': Timer,
+  '/accounts/list': Cellphone,  // v0.7 扁平化：媒体账号直接 1 级
   '/admin': Setting,
 }
 
@@ -103,5 +103,42 @@ function logout(){localStorage.removeItem('token');userStore.clear();location.hr
 </template>
 
 <style scoped>
-.app-sidebar { transition: width 0.3s; }
+.app-shell { height: 100vh; }
+.app-sidebar {
+  transition: width 0.3s;
+  border-right: 1px solid var(--el-border-color-lighter);
+  background: #fff;
+}
+.brand {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--el-color-primary);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+.app-menu { border-right: none; }
+.app-header {
+  height: 56px !important;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+}
+.app-header h1 {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+  color: var(--el-text-color-primary);
+}
+.collapse-toggle { font-size: 18px; }
+.app-main {
+  padding: 0 !important;
+  background: var(--el-bg-color-page);
+}
 </style>

@@ -139,26 +139,26 @@ onMounted(load)
 </template>
 
 <style scoped>
-.audit-page { padding: var(--md-sys-spacing-6); }
+.audit-page { padding: 24px; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--md-sys-spacing-4);
+  margin-bottom: 16px;
 }
 .page-header h2 { margin: 0; }
-.header-actions { display: flex; gap: var(--md-sys-spacing-3); }
+.header-actions { display: flex; gap: 12px; }
 .filter-bar {
   display: flex;
-  gap: var(--md-sys-spacing-3);
-  margin-bottom: var(--md-sys-spacing-4);
+  gap: 12px;
+  margin-bottom: 16px;
 }
-.pager { display: flex; justify-content: flex-end; margin-top: var(--md-sys-spacing-4); }
-.detail-desc { margin-bottom: var(--md-sys-spacing-4); }
+.pager { display: flex; justify-content: flex-end; margin-top: 16px; }
+.detail-desc { margin-bottom: 16px; }
 .changes {
-  background: var(--md-sys-color-surface-variant);
-  padding: var(--md-sys-spacing-4);
-  border-radius: var(--md-sys-spacing-2);
+  background: #fafafa;
+  padding: 16px;
+  border-radius: 8px;
   overflow: auto;
   white-space: pre-wrap;
 }

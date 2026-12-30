@@ -1,0 +1,15 @@
+BEGIN;
+ALTER TABLE operate_account_groups ADD CONSTRAINT operate_groups_team_id_key UNIQUE (team_id,id);
+ALTER TABLE operate_accounts ADD CONSTRAINT operate_accounts_team_id_key UNIQUE (team_id,id);
+ALTER TABLE operate_workflow_tasks ADD CONSTRAINT operate_workflow_team_id_key UNIQUE (team_id,id);
+ALTER TABLE operate_accounts DROP CONSTRAINT IF EXISTS operate_accounts_group_id_fkey;
+ALTER TABLE operate_accounts ADD CONSTRAINT operate_accounts_group_team_fk FOREIGN KEY (team_id,group_id) REFERENCES operate_account_groups(team_id,id);
+ALTER TABLE operate_publish_tasks DROP CONSTRAINT IF EXISTS operate_publish_tasks_workflow_task_id_fkey;
+ALTER TABLE operate_publish_tasks DROP CONSTRAINT IF EXISTS operate_publish_tasks_media_account_id_fkey;
+ALTER TABLE operate_publish_tasks ADD CONSTRAINT operate_publish_workflow_team_fk FOREIGN KEY (team_id,workflow_task_id) REFERENCES operate_workflow_tasks(team_id,id);
+ALTER TABLE operate_publish_tasks ADD CONSTRAINT operate_publish_account_team_fk FOREIGN KEY (team_id,media_account_id) REFERENCES operate_accounts(team_id,id);
+ALTER TABLE operate_pending_confirmations DROP CONSTRAINT IF EXISTS operate_pending_confirmations_workflow_task_id_fkey;
+ALTER TABLE operate_pending_confirmations ADD CONSTRAINT operate_confirm_workflow_team_fk FOREIGN KEY (team_id,workflow_task_id) REFERENCES operate_workflow_tasks(team_id,id);
+ALTER TABLE operate_workflow_tasks ADD COLUMN IF NOT EXISTS created_by uuid;
+CREATE TABLE IF NOT EXISTS operate_event_outbox (event_id uuid PRIMARY KEY, team_id uuid NOT NULL, event jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), delivered_at timestamptz);
+COMMIT;

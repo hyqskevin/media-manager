@@ -65,8 +65,9 @@ class PlatformAccount(Base):
         DateTime(timezone=True), default=None
     )
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    # v0.7：优先级 0/50/100 三档（低/中/高）
     priority: Mapped[int] = mapped_column(Integer, default=0)
-    daily_quota_seconds: Mapped[int] = mapped_column(Integer, default=14400)  # 4 hours
+    # v0.7 删除 daily_quota_seconds / target_board_name（迁移 0028）
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now

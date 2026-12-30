@@ -3,6 +3,7 @@
 Loads SQLAlchemy metadata from app.core.database.Base which includes all v0.2 models.
 """
 from logging.config import fileConfig
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -23,9 +24,17 @@ from app.models import (  # noqa: F401
 )
 
 configuration = context.config
+# Make script_location absolute relative to this env.py file so cwd doesn't matter.
+_MIGRATIONS_DIR = Path(__file__).resolve().parent
+configuration.set_main_option("script_location", str(_MIGRATIONS_DIR))
 if configuration.config_file_name:
     fileConfig(configuration.config_file_name)
-configuration.set_main_option("sqlalchemy.url", get_settings().database_url)
+# Always use Settings.database_url so prod/test paths converge on the right db.
+# Unit tests that want a tmp_path db should call command.upgrade(cfg, "head")
+# on a cfg whose sqlalchemy.url is already set to that tmp path; we honor it.
+_cfg_url = configuration.get_main_option("sqlalchemy.url")
+if not _cfg_url or "app.db" in _cfg_url:  # alembic.ini default = stale relative path
+    configuration.set_main_option("sqlalchemy.url", get_settings().database_url)
 
 target_metadata = Base.metadata
 

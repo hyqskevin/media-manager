@@ -135,16 +135,16 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.notifications-page { padding: var(--md-sys-spacing-6); }
+.notifications-page { padding: 24px; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--md-sys-spacing-4);
+  margin-bottom: 16px;
 }
 .page-header h2 { margin: 0; }
-.header-actions { display: flex; align-items: center; gap: var(--md-sys-spacing-3); }
-.pager { display: flex; justify-content: flex-end; margin-top: var(--md-sys-spacing-4); }
-.is-read { color: var(--md-sys-color-on-surface-variant); }
-.read-text { color: var(--md-sys-color-on-surface-variant); }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.pager { display: flex; justify-content: flex-end; margin-top: 16px; }
+.is-read { color: var(--el-text-color-secondary); }
+.read-text { color: var(--el-text-color-secondary); }
 </style>

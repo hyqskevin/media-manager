@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.media-manager.frontend</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/node</string>
+        <string>/Users/hanamaki_mac_mini/Documents/github/project/media-matrix/media-manager/frontend/node_modules/.bin/vite</string>
+        <string>--host</string>
+        <string>0.0.0.0</string>
+        <string>--port</string>
+        <string>5190</string>
+        <string>--strictPort</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/hanamaki_mac_mini/Documents/github/project/media-matrix/media-manager/frontend</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/opt/homebrew/Cellar/node/26.6.0/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/media-manager-frontend.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/media-manager-frontend.err</string>
+</dict>
+</plist>

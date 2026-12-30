@@ -65,6 +65,7 @@ def upgrade() -> None:
         sa.Column("enabled", sa.Boolean, nullable=False, server_default=sa.text("true")),
         sa.Column("priority", sa.Integer, nullable=False, server_default="0"),
         sa.Column("daily_quota_seconds", sa.Integer, nullable=False, server_default="14400"),
+        sa.Column("target_board_name", sa.String(64), nullable=True),  # v0.6 加；v0.7 删除
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("CURRENT_TIMESTAMP")),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("CURRENT_TIMESTAMP")),
     )

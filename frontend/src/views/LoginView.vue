@@ -56,13 +56,13 @@ async function submit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--md-sys-color-background);
-  padding: var(--md-sys-spacing-4);
+  background: #f5f7fa;
+  padding: 16px;
 }
 .login-card {
   width: 360px;
-  border-radius: var(--md-sys-shape-lg);
-  padding: var(--md-sys-spacing-6);
+  border-radius: 8px;
+  padding: 24px;
 }
-.login-btn { width: 100%; margin-top: var(--md-sys-spacing-2); }
+.login-btn { width: 100%; margin-top: 8px; }
 </style>

@@ -1,0 +1,5 @@
+.output/
+.nitro/
+
+.env.local
+.backup-*/
