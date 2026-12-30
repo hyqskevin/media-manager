@@ -248,7 +248,7 @@ export default defineEventHandler(async (event) => {
         const headers = new Headers(response.headers); headers.delete('set-cookie')
         return new Response(response.body, {status:response.status,statusText:response.statusText,headers})
       }
-      return await proxyRequest(event, target.toString(), { fetch:upstreamFetch, fetchOptions: { signal: AbortSignal.timeout(30000) } })
+      return await proxyRequest(event, target.toString(), { fetch:upstreamFetch, fetchOptions: { signal: AbortSignal.timeout(30000), headers: { 'x-user-id': token.sub, 'x-team-id': team! } } })
     } catch (error: any) {
       // A transport error has not yet been recorded by upstreamFetch.
       if (error?.cause?.message !== 'Upstream unavailable') breaker.failure()

@@ -1,0 +1,1 @@
+{"name":"media-operate","private":true,"type":"module","scripts":{"test":"node --test tests/domain.test.mjs","test:e2e":"node --test tests/e2e.test.mjs","typecheck":"../node_modules/.bin/tsc --noEmit -p .nitro/types/tsconfig.json","build":"../node_modules/.bin/nitro build"}}

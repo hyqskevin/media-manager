@@ -31,7 +31,7 @@ export class OperateService {
     const targets=ids(accountIds); for (const id of targets) await this.account(team,id)
     if(!task.draft_id) fail(3001,'Draft required')
     const draft=await this.external.draft(team,task.draft_id)
-    if(!draft || draft.status!=='ready' || draft.version==null) fail(4002,'Draft must be ready with a version')
+    if(!draft || draft.status!=='ready_to_publish' || draft.version==null) fail(4002,'Draft must be ready with a version')
     const poster=task.poster_id ? await this.external.poster(team,task.poster_id) : null
     if(task.poster_id && (!poster || poster.status!=='completed' || !poster.image_url)) fail(4002,'Poster is not ready')
     if(poster && this.external.assetReadable && !await this.external.assetReadable(poster.image_url)) fail(4002,'Asset unavailable')
